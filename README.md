@@ -1,120 +1,187 @@
 # 4S1P Battery Management System (BMS)
 
-## Proje Hakkında
+## Project Overview
 
-Bu proje, seri bağlı dört hücreden oluşan 4S1P lityum iyon batarya paketi için temel bir Batarya Yönetim Sistemi (BMS) prototipinin MATLAB/Simulink ve Simscape ortamında geliştirilmesini kapsamaktadır.
+This project focuses on the development of a prototype Battery Management System (BMS) for a 4S1P lithium-ion battery pack consisting of four series-connected cells.
 
-Sistem; hücre gerilimlerinin izlenmesi, pasif hücre dengelemesi ve aşırı/düşük gerilim koruma mantığını içermektedir.
+The system is developed using MATLAB, Simulink, Simscape, Simscape Electrical, and Stateflow. Its main objectives are to monitor individual cell voltages and State of Charge (SOC), implement passive cell balancing, and provide overvoltage and undervoltage protection.
 
-## Temel Özellikler
+This project is intended for simulation and educational purposes.
 
-- Dört hücreli seri batarya modeli.
-- Hücre gerilimlerinin ve SOC değerlerinin izlenmesi.
-- Stateflow tabanlı dengeleme kontrolü.
-- 20 Ω dirençler üzerinden pasif hücre dengelemesi.
-- Hücreler arasındaki gerilim farkı 0.02 V değerini aştığında en yüksek gerilimli hücrenin dengelenmesi.
-- Aşırı gerilim koruma mantığı (4.2 V).
-- Düşük gerilim koruma mantığı (2.5 V).
-- Koruma durumunda şarj akımı komutunun sıfırlanması.
-- Simulink Display ve Scope üzerinden sonuçların izlenmesi.
+## Key Features
 
-## Kullanılan Teknolojiler
+- Four-cell series-connected battery model.
+- Individual cell voltage and SOC monitoring.
+- Stateflow-based battery management logic.
+- Passive cell balancing using 20 Ω resistors.
+- Cell balancing activation based on cell voltage differences.
+- Overvoltage protection at 4.2 V.
+- Undervoltage protection at 2.5 V.
+- Charging control through a charge enable signal.
+- Fault status monitoring.
+- Simulation-based verification of normal operation, balancing, and protection scenarios.
+
+## Technologies Used
 
 - MATLAB R2026b Update 1
 - Simulink
 - Simscape
 - Simscape Electrical
 - Stateflow
-- Git / GitHub
+- Git
+- GitHub
 
-## Proje Klasör Yapısı
+## Project Structure
 
 ```text
 4S1P_BMS_Projesi/
+│
 ├── Controller/
-│   └── Stateflow/
-│       └── bms_controller.slx
+│   ├── Algorithms/
+│   ├── Stateflow/
+│   │   └── bms_controller.slx
+│   └── README.md
+│
+├── Documentation/
+│   ├── Mathematical_Model/
+│   ├── System_Architecture/
+│   └── Technical_Report/
+│
 ├── Integration/
-│   └── main_bms.slx
+│   ├── Interfaces/
+│   ├── main_bms.slx
+│   └── README.md
+│
 ├── Plant/
-│   └── Simscape/
-│       ├── battery_plant.slx
-│       └── battery_plant_backup.slx
+│   ├── Parameters/
+│   │   └── init_params.m
+│   ├── Simscape/
+│   │   └── battery_plant.slx
+│   └── README.md
+│
 ├── Results/
 │   ├── Screenshots/
+│   ├── Simulation_Results/
 │   └── test_sonuclari.txt
+│
+├── Tests/
+│   ├── Simulation_Results/
+│   ├── Test_Scenarios/
+│   └── README.md
+│
 ├── .gitignore
 └── README.md
-## Sistem Mimarisi ve Arayüzler
+```
+
+## System Architecture
+
+The project consists of three main components: Battery Plant, Controller, and Integration.
 
 ### 1. Battery Plant
 
-Dosya: `Plant/Simscape/battery_plant.slx`
+**File:** `Plant/Simscape/battery_plant.slx`
 
-Simscape ortamında oluşturulan fiziksel batarya ve pasif dengeleme modelidir.
+The Battery Plant represents the physical battery pack and its passive balancing circuits in the Simscape environment.
 
-Girişler:
-- `Switch1`, `Switch2`, `Switch3`, `Switch4`: Hücre dengeleme anahtarlarının kontrol sinyalleri.
-- `Charge_Enable`: Şarj akımı komutunun etkinleştirilmesi.
+Main components:
 
-Çıkışlar:
-- `V1`, `V2`, `V3`, `V4`: Hücre gerilimleri.
-- `SOC1`, `SOC2`, `SOC3`, `SOC4`: Hücrelerin doluluk oranları.
+- Four series-connected battery cells.
+- Individual cell voltage and SOC measurements.
+- Passive balancing circuits.
+- Controlled switching elements.
+- Charging current interface.
 
 ### 2. Controller
 
-Dosya: `Controller/Stateflow/bms_controller.slx`
+**File:** `Controller/Stateflow/bms_controller.slx`
 
-Hücre gerilimlerini değerlendirerek dengeleme ve koruma kararlarını oluşturan kontrol bileşenidir.
+The controller implements the battery management logic using Stateflow.
 
-Girişler:
-- `V1`, `V2`, `V3`, `V4`: Hücre gerilimleri.
+Its responsibilities include:
 
-Çıkışlar:
-- `S1`, `S2`, `S3`, `S4`: Dengeleme anahtarlarının kontrol sinyalleri.
-- `Protection_Flag`: Koruma durumunu gösteren sinyal.
-
-Kontrol mantığı:
-- Hücre gerilimleri arasındaki fark 0.02 V değerinden büyükse en yüksek gerilimli hücre seçilir.
-- Herhangi bir hücrenin gerilimi 4.2 V veya üzerine çıkarsa aşırı gerilim koruması etkinleşir.
-- Herhangi bir hücrenin gerilimi 2.5 V veya altına düşerse düşük gerilim koruması etkinleşir.
-- Koruma etkinleştiğinde dengeleme çıkışları sıfırlanır ve şarj akımı komutu durdurulur.
+- Monitoring cell voltage conditions.
+- Evaluating cell voltage differences.
+- Generating balancing control signals.
+- Detecting overvoltage and undervoltage conditions.
+- Managing protection and charging control logic.
 
 ### 3. Integration
 
-Dosya: `Integration/main_bms.slx`
+**File:** `Integration/main_bms.slx`
 
-Battery Plant ve Controller bileşenlerini bir araya getiren ana Simulink modelidir.
+The integration model brings together the Battery Plant and Controller components.
 
-Ana model üzerinden batarya davranışı, hücre gerilimleri, dengeleme kararları ve koruma sinyalleri birlikte gözlemlenebilir.
+It provides a system-level simulation environment in which battery behavior, cell measurements, balancing signals, and protection conditions can be examined.
 
-## Testler ve Sonuçlar
+## Control and Protection Logic
 
-Gerçekleştirilen testler:
+The implemented protection thresholds are:
 
-1. Normal çalışma testi.
-2. 300 saniyelik pasif dengeleme testi.
-3. Farklı hücre gerilimleriyle hücre seçimi testi.
-4. Aşırı gerilim koruma mantığı testi.
-5. Düşük gerilim koruma mantığı testi.
-6. Dört dengeleme kolunun ayrı ayrı çalışma testi.
+| Condition | Threshold | Action |
+|---|---:|---|
+| Overvoltage | ≥ 4.2 V | Protection activated |
+| Undervoltage | ≤ 2.5 V | Protection activated |
+| Cell voltage difference | > 0.02 V | Balancing condition evaluated |
 
-300 saniyelik dengeleme testinde hücreler arasındaki maksimum gerilim farkı yaklaşık 0.151 V değerinden 0.137 V değerine düşmüştür.
+When a protection condition is detected, the charging command is disabled.
 
-Koruma mantığı testlerinde eşik değerleri geçici olarak değiştirilerek kontrol davranışı doğrulanmış, ardından nominal eşikler olan 4.2 V ve 2.5 V değerleri geri yüklenmiştir.
+The balancing logic controls the individual cell balancing switches according to the cell voltage conditions.
 
-Ayrıntılı sonuçlar ve ekran görüntüleri `Results/` klasöründe bulunmaktadır.
+## Testing and Simulation Results
 
-## Modelin Çalıştırılması
+The project includes simulation scenarios covering:
 
-1. Proje klasörünü MATLAB çalışma dizini olarak açın.
-2. `Plant/Simscape` klasörünün MATLAB arama yolunda olduğundan emin olun.
-3. `Integration/main_bms.slx` modelini açın.
-4. Simülasyonu çalıştırın.
-5. Hücre gerilimlerini, SOC değerlerini, dengeleme sinyallerini ve koruma durumunu Display/Scope bloklarından izleyin.
+1. Normal battery operation.
+2. 300-second passive balancing simulation.
+3. Cell voltage difference and balancing behavior.
+4. Overvoltage protection.
+5. Undervoltage protection.
+6. Individual balancing switch operation.
+7. Charging control and SOC-related behavior.
 
-## Sınırlamalar
+### Verified Results
 
-Bu çalışma simülasyon amaçlı bir prototiptir. Gerçek araç üzerinde kullanım, otomotiv güvenlik standartlarına uygunluk veya üretim ortamında güvenilirlik iddiası taşımamaktadır.
+- Normal operation was simulated without triggering a fault.
+- Overvoltage protection was verified using a 4.25 V test input.
+- Undervoltage protection was verified using a 2.4 V test input.
+- Balancing operation was verified by monitoring the individual switch outputs.
+- The 300-second balancing simulation showed a reduction in the maximum cell voltage difference from approximately 0.151 V to 0.137 V.
 
-Simülasyon sonuçları fiziksel donanım üzerinde doğrulanmış sonuçlar olarak değerlendirilmemelidir.
+The protection tests used temporary test conditions to verify the controller response. The nominal protection thresholds were restored afterward.
+
+Simulation result files are available in:
+
+- `Results/Simulation_Results/`
+- `Results/Screenshots/`
+
+## Running the Simulation
+
+1. Open the project folder in MATLAB.
+2. Make sure the required project folders are available in the MATLAB path.
+3. Open `Integration/main_bms.slx`.
+4. Run the Simulink simulation.
+5. Monitor cell voltages, SOC values, balancing signals, and protection status through the available Display and Scope blocks.
+
+The project uses Simscape and Simscape Electrical components. Make sure the required MATLAB toolboxes are installed.
+
+## Limitations
+
+This project is a simulation-based BMS prototype.
+
+- It has not been validated on physical battery hardware.
+- It does not claim compliance with automotive functional safety standards.
+- Simulation results do not guarantee real-world battery performance.
+- Additional hardware testing, fault analysis, and validation would be required before practical deployment.
+
+## Project Purpose
+
+This project demonstrates practical experience in:
+
+- Battery management system architecture.
+- MATLAB/Simulink-based system modeling.
+- Simscape battery modeling.
+- Stateflow-based control logic.
+- Passive cell balancing.
+- Battery protection mechanisms.
+- Simulation-based testing and verification.
+- Version control and collaborative development using GitHub.

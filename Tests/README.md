@@ -1,34 +1,87 @@
-# Tests – BMS Test Senaryoları
+# Tests – BMS Test Scenarios
 
-## Amaç
-Bu klasör, 4S1P BMS modelinin işlevsel doğrulaması için kullanılan test senaryolarını ve simülasyon sonuçlarını içerir.
+## Overview
 
-## Test Senaryoları
+This directory contains test scenarios and verification records for the 4S1P Battery Management System (BMS).
 
-### 1. Hücre Seçim Testi
-Dört hücrenin başlangıç SOC değerleri değiştirilerek en yüksek gerilime sahip hücrenin doğru seçilip seçilmediği kontrol edilir.
+The tests evaluate the functional behavior of the Stateflow controller and its integration with the battery plant.
 
-Beklenen sonuç: Yalnızca en yüksek gerilimli hücrenin dengeleme çıkışı 1 olur.
+## Test Scenarios
 
-### 2. Aşırı Gerilim Koruması
-Üst gerilim sınırının aşılması durumunda koruma bayrağının etkinleşmesi kontrol edilir.
+### 1. Normal Operation Test
 
-Gerçek sınır: 4.2 V.
+The system is operated under normal cell voltage conditions.
 
-### 3. Düşük Gerilim Koruması
-Alt gerilim sınırının aşılması durumunda koruma bayrağının etkinleşmesi kontrol edilir.
+**Expected results:**
+- No fault signal is activated.
+- Charging remains enabled when requested and permitted.
+- Balancing is not activated unless the voltage-difference condition is met.
 
-Gerçek sınır: 2.5 V.
+### 2. Overvoltage Protection Test
 
-### 4. Şarj Akımı Kesme Testi
-Koruma etkinleştiğinde akım komutunun sıfırlanıp sıfırlanmadığı kontrol edilir.
+The overvoltage protection logic is tested by applying a cell voltage above the configured 4.2 V threshold.
 
-Beklenen sonuç:
-- Normal durumda: -1 A komutu.
-- Koruma durumunda: 0 A komutu.
+**Test condition:** Cell voltage set to 4.25 V.
 
-## Doğrulama Notu
-Koruma testlerinde sınır değerleri geçici olarak değiştirilerek mantıksal işleyiş doğrulanmıştır. Bu testler, gerçek çalışma sınırlarının fiziksel batarya koşullarında doğrulandığı anlamına gelmez.
+**Expected result:** The fault signal is activated and charging is disabled.
 
-## Sonuçların Kaydedilmesi
-Simülasyon Scope görüntüleri, ölçüm tabloları ve test kayıtları `Simulation_Results` klasöründe saklanacaktır.
+### 3. Undervoltage Protection Test
+
+The undervoltage protection logic is tested by applying a cell voltage below the configured 2.5 V threshold.
+
+**Test condition:** Cell voltage set to 2.4 V.
+
+**Expected result:** The fault signal is activated and charging is disabled.
+
+### 4. Passive Cell Balancing Test
+
+The controller evaluates the voltage difference between the four cells.
+
+**Configured balancing threshold:** 0.02 V.
+
+**Expected result:** The balancing switch corresponding to the selected cell is activated.
+
+In the integrated balancing test, the observed maximum switch outputs were:
+
+- Switch1: 1
+- Switch2: 1
+- Switch3: 1
+- Switch4: 0
+
+### 5. Charging Control Test
+
+The charging control logic is evaluated under different SOC and operating conditions.
+
+The controller disables charging when a protection condition is detected. Charging behavior is also checked during the restart cycle.
+
+### 6. Integrated Model Test
+
+The battery plant and BMS controller are tested together in the main Simulink model.
+
+The test checks:
+- Measurement signal transfer
+- Controller operation
+- Balancing switch outputs
+- Fault signal behavior
+- Charging enable control
+
+## Additional Simulation Results
+
+A 300-second balancing simulation was performed.
+
+The maximum cell voltage difference decreased approximately from 0.151 V to 0.137 V during the simulation.
+
+## Verification Notes
+
+- The overvoltage and undervoltage tests were performed using modified test conditions.
+- The normal operating test did not activate the fault signal.
+- Balancing switch outputs were observed during the integrated balancing test.
+- These results demonstrate simulation-level functional behavior, not physical battery hardware validation.
+
+## Results Directory
+
+Simulation data, plots, and recorded test outputs are stored in:
+
+`Results/Simulation_Results/`
+
+Refer to that directory for the available simulation result files.

@@ -1,58 +1,225 @@
-# 4S1P BMS – Matematiksel Model
+\# 4S1P BMS – Mathematical Model
 
-## 1. Hücre Gerilimlerinin Karşılaştırılması
 
-Dört hücrenin ölçülen gerilimleri sırasıyla aşağıdaki şekilde tanımlanır:
 
-- V1: Birinci hücrenin gerilimi
-- V2: İkinci hücrenin gerilimi
-- V3: Üçüncü hücrenin gerilimi
-- V4: Dördüncü hücrenin gerilimi
+\## 1. Cell Voltage Monitoring
 
-En yüksek ve en düşük hücre gerilimleri:
 
-Vmax = max(V1, V2, V3, V4)
 
-Vmin = min(V1, V2, V3, V4)
+The measured voltages of the four series-connected cells are defined as:
 
-Hücreler arasındaki gerilim farkı:
 
-ΔV = Vmax - Vmin
 
-## 2. Pasif Dengeleme Mantığı
+\- V1: Voltage of cell 1
 
-Hücreler arasındaki gerilim farkı 0.02 V değerini aştığında en yüksek gerilime sahip hücrenin dengeleme anahtarı etkinleştirilir.
+\- V2: Voltage of cell 2
 
-Dengeleme koşulu:
+\- V3: Voltage of cell 3
 
-ΔV > 0.02 V
+\- V4: Voltage of cell 4
 
-Dengeleme devresindeki direnç 20 Ohm olarak belirlenmiştir. Anahtar etkin olduğunda direnç üzerinden geçen akım yaklaşık olarak Ohm Kanunu ile ifade edilir:
 
-I_balance = V_cell / R_balance
 
-Burada:
-- I_balance: Dengeleme akımı
-- V_cell: Dengeleme yapılan hücrenin gerilimi
-- R_balance: Dengeleme direnci (20 Ohm)
+The maximum and minimum cell voltages are calculated as:
 
-## 3. Gerilim Koruma Mantığı
 
-Üst ve alt gerilim sınırları sırasıyla 4.2 V ve 2.5 V olarak tanımlanmıştır.
 
-Koruma koşulu:
+\\\[
 
-Vmax ≥ 4.2 V veya Vmin ≤ 2.5 V
+V\_{\\max} = \\max(V\_1,V\_2,V\_3,V\_4)
 
-Koşullardan herhangi biri gerçekleştiğinde Protection_Flag = 1 olur. Bu durumda dengeleme çıkışları pasif hâle getirilir ve şarj akımı komutu sıfırlanır.
+\\]
 
-## 4. Kontrol Çıkışları
 
-Kontrolcü dört dengeleme çıkışı üretir:
 
-- S1: Birinci hücrenin dengeleme anahtarı
-- S2: İkinci hücrenin dengeleme anahtarı
-- S3: Üçüncü hücrenin dengeleme anahtarı
-- S4: Dördüncü hücrenin dengeleme anahtarı
+\\\[
 
-Normal
+V\_{\\min} = \\min(V\_1,V\_2,V\_3,V\_4)
+
+\\]
+
+
+
+The voltage difference between the cells is:
+
+
+
+\\\[
+
+\\Delta V = V\_{\\max}-V\_{\\min}
+
+\\]
+
+
+
+\## 2. Passive Cell Balancing
+
+
+
+When the voltage difference exceeds the configured threshold of 0.02 V, the balancing switch corresponding to the highest-voltage cell is activated.
+
+
+
+The balancing condition is:
+
+
+
+\\\[
+
+\\Delta V > 0.02\\ V
+
+\\]
+
+
+
+The balancing circuit uses a 20 Ω resistor.
+
+
+
+The approximate balancing current is calculated using Ohm's Law:
+
+
+
+\\\[
+
+I\_{\\text{balance}} = \\frac{V\_{\\text{cell}}}{R\_{\\text{balance}}}
+
+\\]
+
+
+
+Where:
+
+
+
+\- \\(I\_{\\text{balance}}\\): Balancing current
+
+\- \\(V\_{\\text{cell}}\\): Voltage of the balanced cell
+
+\- \\(R\_{\\text{balance}}\\): Balancing resistance (20 Ω)
+
+
+
+This is an idealized calculation. Actual current may differ depending on the switching circuit and component characteristics.
+
+
+
+\## 3. Voltage Protection Logic
+
+
+
+The configured upper and lower cell voltage limits are:
+
+
+
+\- Overvoltage limit: 4.2 V
+
+\- Undervoltage limit: 2.5 V
+
+
+
+The protection condition is:
+
+
+
+\\\[
+
+V\_{\\max} \\geq 4.2\\ V
+
+\\]
+
+
+
+or
+
+
+
+\\\[
+
+V\_{\\min} \\leq 2.5\\ V
+
+\\]
+
+
+
+If either condition is satisfied, the fault signal is activated.
+
+
+
+During a protection condition:
+
+\- Balancing outputs are disabled.
+
+\- Charging is disabled through the charge enable control.
+
+\- The fault output indicates the protection state.
+
+
+
+\## 4. Controller Outputs
+
+
+
+The BMS controller generates the following outputs:
+
+
+
+| Output | Description |
+
+|---|---|
+
+| S1 / Switch1 | Balancing switch for cell 1 |
+
+| S2 / Switch2 | Balancing switch for cell 2 |
+
+| S3 / Switch3 | Balancing switch for cell 3 |
+
+| S4 / Switch4 | Balancing switch for cell 4 |
+
+| Charge\_Enable | Charging enable command |
+
+| Fault | Protection status signal |
+
+
+
+The balancing outputs control the corresponding passive balancing branches.
+
+
+
+\## 5. Battery Pack Configuration
+
+
+
+| Parameter | Value |
+
+|---|---:|
+
+| Cell count | 4 |
+
+| Configuration | 4S1P |
+
+| Cell capacity | 2 Ah |
+
+| Balancing resistance | 20 Ω |
+
+| Balancing voltage difference threshold | 0.02 V |
+
+| Overvoltage limit | 4.2 V |
+
+| Undervoltage limit | 2.5 V |
+
+
+
+\## 6. Model Scope and Assumptions
+
+
+
+The mathematical expressions describe the main monitoring, balancing, and protection logic used in the simulation.
+
+
+
+The balancing current equation is an idealized resistive approximation. Detailed electrochemical cell behavior and real-world component characteristics are represented by the Simscape model rather than these simplified control equations.
+
+
+
+The model is a simulation-based BMS prototype and has not been validated through physical battery hardware testing.
