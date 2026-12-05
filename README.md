@@ -6,6 +6,8 @@ This project focuses on the development of a prototype Battery Management System
 
 The system is developed using MATLAB, Simulink, Simscape, Simscape Electrical, and Stateflow. Its main objectives are to monitor individual cell voltages and State of Charge (SOC), implement passive cell balancing, and provide overvoltage and undervoltage protection.
 
+Battery management is a core safety function in electric vehicles. It keeps every cell within safe voltage limits and keeps the cells evenly charged.
+
 This project is intended for simulation and educational purposes.
 
 ## Key Features
@@ -34,7 +36,7 @@ This project is intended for simulation and educational purposes.
 ## Project Structure
 
 ```text
-4S1P_BMS_Projesi/
+4S1P-BMS-Project/
 │
 ├── Controller/
 │   ├── Algorithms/
@@ -50,6 +52,7 @@ This project is intended for simulation and educational purposes.
 ├── Integration/
 │   ├── Interfaces/
 │   ├── main_bms.slx
+│   ├── main_bms_integrated.slx
 │   └── README.md
 │
 ├── Plant/
@@ -61,8 +64,9 @@ This project is intended for simulation and educational purposes.
 │
 ├── Results/
 │   ├── Screenshots/
+│   │   └── cell_voltages.png
 │   ├── Simulation_Results/
-│   └── test_sonuclari.txt
+│   └── test_results.txt
 │
 ├── Tests/
 │   ├── Simulation_Results/
@@ -107,7 +111,9 @@ Its responsibilities include:
 
 ### 3. Integration
 
-**File:** `Integration/main_bms.slx`
+![Integrated main BMS system](Results/Screenshots/main_system.png)
+
+**File:** `Integration/main_bms_integrated.slx`
 
 The integration model brings together the Battery Plant and Controller components.
 
@@ -132,7 +138,7 @@ The balancing logic controls the individual cell balancing switches according to
 The project includes simulation scenarios covering:
 
 1. Normal battery operation.
-2. 300-second passive balancing simulation.
+2. Passive balancing simulation.
 3. Cell voltage difference and balancing behavior.
 4. Overvoltage protection.
 5. Undervoltage protection.
@@ -141,13 +147,41 @@ The project includes simulation scenarios covering:
 
 ### Verified Results
 
-- Normal operation was simulated without triggering a fault.
-- Overvoltage protection was verified using a 4.25 V test input.
-- Undervoltage protection was verified using a 2.4 V test input.
-- Balancing operation was verified by monitoring the individual switch outputs.
-- The 300-second balancing simulation showed a reduction in the maximum cell voltage difference from approximately 0.151 V to 0.137 V.
+| Test | Input | Expected | Result |
+|---|---|---|---|
+| Normal operation | Initial SOC: 95/90/85/80% | Normal battery operation | Passed |
+| Overvoltage protection | Overvoltage test condition | Charging disabled | Passed |
+| Undervoltage protection | Undervoltage test condition | Charging disabled | Passed |
+| Balancing branch operation | Individual balancing switches | Branch activation | Passed |
+| Cell selection | Cell with highest voltage | Appropriate balancing switch activation | Passed |
+| Balancing over time | 95/90/85/80% initial SOC | Reduction in cell imbalance | Gradual reduction (see below) |
 
-The protection tests used temporary test conditions to verify the controller response. The nominal protection thresholds were restored afterward.
+### Passive Balancing Simulation
+
+The passive balancing simulation was performed for 400 seconds using the following initial SOC values:
+
+| Cell | Initial SOC | Final SOC | SOC Change |
+|---|---:|---:|---:|
+| Cell 1 | 95.0% | 99.4% | +4.4% |
+| Cell 2 | 90.0% | 95.6% | +5.6% |
+| Cell 3 | 85.0% | 90.6% | +5.6% |
+| Cell 4 | 80.0% | 85.6% | +5.6% |
+
+The maximum cell voltage difference during the simulation was:
+
+| Simulation Point | Maximum Voltage Difference |
+|---|---:|
+| Beginning | 0.1532 V |
+| Middle | 0.1429 V |
+| End (400 s) | 0.1340 V |
+
+The most charged cell (Cell 1) gained approximately 1.2 percentage points less SOC than the other cells. This is consistent with the expected effect of a balancing current of approximately 0.2 A through a 20 Ω resistor for a 2 Ah cell.
+
+The recorded maximum cell voltage difference decreased from 0.1532 V to 0.1340 V. However, the recorded cell voltages did not consistently follow the SOC trend in all tests, so the voltage-based results are considered preliminary. The highest cell voltage reached 4.1264 V, remaining below the 4.2 V overvoltage protection threshold.
+
+At this current level, passive balancing is slow, and the cell SOC values do not converge within the simulated duration.
+
+![Cell voltages](Results/Screenshots/cell_voltages.png)
 
 Simulation result files are available in:
 
@@ -158,9 +192,12 @@ Simulation result files are available in:
 
 1. Open the project folder in MATLAB.
 2. Make sure the required project folders are available in the MATLAB path.
-3. Open `Integration/main_bms.slx`.
-4. Run the Simulink simulation.
-5. Monitor cell voltages, SOC values, balancing signals, and protection status through the available Display and Scope blocks.
+3. Run `Plant/Parameters/init_params.m` to load the battery parameters into the workspace.
+4. Open `Integration/main_bms_integrated.slx`.
+5. Run the Simulink simulation.
+6. Monitor cell voltages, SOC values, balancing signals, and protection status through the available Display and Scope blocks.
+
+The initial SOC values are set in `init_params.m` (default: 0.95, 0.90, 0.85, 0.80).
 
 The project uses Simscape and Simscape Electrical components. Make sure the required MATLAB toolboxes are installed.
 
@@ -172,6 +209,14 @@ This project is a simulation-based BMS prototype.
 - It does not claim compliance with automotive functional safety standards.
 - Simulation results do not guarantee real-world battery performance.
 - Additional hardware testing, fault analysis, and validation would be required before practical deployment.
+- In simulations longer than about 460 s, the highest cell exceeds 100% SOC and Simulink reports an assertion warning. Simulation duration was therefore limited to 400 s.
+- The recorded cell voltage signals show behavior that is not fully consistent with the SOC trend (voltage decreases while SOC increases). This is under investigation.
+
+## Project Contributions
+
+- Yunus Emre: Battery Plant / Simscape model, passive balancing circuit, voltage and current sensing, and parameter configuration.
+- Halil Mert: Stateflow controller, protection logic, and balancing control.
+- Shared work: System integration, simulation testing, and documentation.
 
 ## Project Purpose
 
